@@ -18,7 +18,9 @@
 
 #define MAX_EVENTS 1024
 
+#ifndef MAX_IN_FLIGHT
 #define MAX_IN_FLIGHT 500
+#endif
 
 // TODO: Use Flat Array (lookup), Intrusive Linked List (Timers), The O(1)
 // workflow

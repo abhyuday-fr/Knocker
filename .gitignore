@@ -2,5 +2,6 @@ knocker
 knocker-epoll
 knocker-epoll-timer
 knocker-intrusive
+knocker-intrusive-2k
 knocker-threadpool
 errors.txt

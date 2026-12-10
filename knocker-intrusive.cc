@@ -18,7 +18,10 @@
 #include <vector>
 
 #define MAX_EVENTS 1024
+
+#ifndef MAX_IN_FLIGHT
 #define MAX_IN_FLIGHT 500
+#endif
 
 /*
  * The STL unordered_map isn't much nice for the scanner.
@@ -173,7 +176,7 @@ int main(int argc, char *argv[]) {
         return EXIT_FAILURE;
       }
 
-      if (sock > max_fd) { // very less chances of happening
+      if (sock >= max_fd) { // very less chances of happening
         std::cerr << "fd " << sock
                   << " exceeds sized table (max_fd = " << max_fd << ")\n";
         ::close(sock);
