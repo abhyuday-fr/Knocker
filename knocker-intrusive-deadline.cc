@@ -67,13 +67,27 @@ static void fd_set_nb(int fd) {
 // return the max fd value this process could ever be handed.
 // helps to know the the size of flat indexed vector
 static int get_max_fd_limit() {
+  // Cap on the flat table. socket() results are checked against the returned
+  // value before being used as an index, so clamping here costs concurrency
+  // at worst, never safety.
+  const rlim_t table_cap = 1u << 20; // 1,048,576 entries
+
   struct rlimit r1;
   if (getrlimit(RLIMIT_NOFILE, &r1) != 0) {
     perror("getrlimit failed");
     return 4096; // fallback to a conservative default if getrlimit somehow
                  // defaults
   }
-  return static_cast<int>(r1.rlim_cur); // soft limit
+
+  // rlim_cur is allowed to be RLIM_INFINITY, and systemd (LimitNOFILE=infinity)
+  // plus several container runtimes set exactly that. static_cast<int> of it is
+  // -1, which makes std::vector<Connection> table(-1) throw std::length_error
+  // before the first socket is ever created.
+  rlim_t soft = r1.rlim_cur;
+  if (soft == RLIM_INFINITY || soft > table_cap) {
+    soft = table_cap;
+  }
+  return static_cast<int>(soft); // clamped soft limit
 }
 
 // Intrusive List Operations
